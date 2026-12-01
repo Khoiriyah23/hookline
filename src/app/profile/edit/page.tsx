@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { PageLoading } from "@/components/page-loading";
 import { ProfileForm, type ProfileRow } from "@/components/profile/profile-form";
 import { createClient } from "@/lib/supabase/server";
+import { connection } from "next/server";
 
 export default function EditProfilePage() {
   return (
@@ -14,6 +15,7 @@ export default function EditProfilePage() {
 }
 
 async function EditProfileContent() {
+  await connection();
   const supabase = await createClient();
   const {
     data: { user },

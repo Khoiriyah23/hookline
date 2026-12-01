@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { PageLoading } from "@/components/page-loading";
 import { createClient } from "@/lib/supabase/server";
+import { connection } from "next/server";
 
 type ProfileSearchParams = Promise<{ saved?: string }>;
 
@@ -23,6 +24,7 @@ export default function ProfilePage({ searchParams }: { searchParams: ProfileSea
 }
 
 async function ProfileContent({ searchParams }: { searchParams: ProfileSearchParams }) {
+  await connection();
   const { saved } = await searchParams;
   const supabase = await createClient();
   const {

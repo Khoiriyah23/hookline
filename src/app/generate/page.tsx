@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { PageLoading } from "@/components/page-loading";
 import { createClient } from "@/lib/supabase/server";
+import { connection } from "next/server";
 
 export default function GeneratePage() {
   return (
@@ -14,6 +15,7 @@ export default function GeneratePage() {
 }
 
 async function GenerateContent() {
+  await connection();
   const supabase = await createClient();
   const {
     data: { user },

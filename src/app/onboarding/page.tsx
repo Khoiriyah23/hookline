@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { PageLoading } from "@/components/page-loading";
 import { ProfileForm, type ProfileRow } from "@/components/profile/profile-form";
 import { createClient } from "@/lib/supabase/server";
+import { connection } from "next/server";
 
 export default function OnboardingPage() {
   return (
@@ -13,6 +14,7 @@ export default function OnboardingPage() {
 }
 
 async function OnboardingContent() {
+  await connection();
   const supabase = await createClient();
   const {
     data: { user },
