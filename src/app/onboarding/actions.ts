@@ -17,7 +17,6 @@ export type ProfileFormValues = {
 
 export type ProfileState = {
   error: string | null;
-  saved: boolean;
   values?: ProfileFormValues; // sent back on error so the form keeps what the user typed
 };
 
@@ -43,7 +42,7 @@ export async function saveProfile(_prev: ProfileState, formData: FormData): Prom
     bio: field(formData, "bio"),
     tone: field(formData, "tone"),
   };
-  const fail = (error: string): ProfileState => ({ error, saved: false, values });
+  const fail = (error: string): ProfileState => ({ error, values });
 
   const skills = values.skills
     .split(",")
@@ -100,9 +99,5 @@ export async function saveProfile(_prev: ProfileState, formData: FormData): Prom
   if (error) return fail("We couldn't save your profile. Please try again.");
 
   revalidatePath("/", "layout");
-
-  if (formData.get("intent") === "onboarding") {
-    redirect("/generate");
-  }
-  return { error: null, saved: true };
+  redirect(formData.get("intent") === "onboarding" ? "/generate" : "/profile?saved=1");
 }

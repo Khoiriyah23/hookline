@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { saveProfile, type ProfileState } from "@/app/onboarding/actions";
 
@@ -25,7 +26,7 @@ const inputClass =
 const labelClass = "text-sm font-medium text-zinc-700 dark:text-zinc-300";
 const hintClass = "text-xs text-zinc-500";
 
-const initialState: ProfileState = { error: null, saved: false };
+const initialState: ProfileState = { error: null };
 
 export function ProfileForm({
   profile,
@@ -144,23 +145,31 @@ export function ProfileForm({
       </fieldset>
 
       {state.error && (
-        <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p
+          role="alert"
+          className="rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950 dark:text-red-300"
+        >
           {state.error}
         </p>
       )}
-      {state.saved && (
-        <p className="rounded-lg bg-green-50 p-3 text-sm text-green-800 dark:bg-green-950 dark:text-green-300">
-          Profile saved.
-        </p>
-      )}
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="w-full rounded-lg bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-zinc-700 disabled:opacity-60 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
-      >
-        {pending ? "Saving…" : intent === "onboarding" ? "Save and continue" : "Save changes"}
-      </button>
+      <div className="flex gap-3">
+        {intent === "edit" && (
+          <Link
+            href="/profile"
+            className="flex-1 rounded-lg border border-zinc-300 px-4 py-2.5 text-center text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+          >
+            Cancel
+          </Link>
+        )}
+        <button
+          type="submit"
+          disabled={pending}
+          className="flex-1 rounded-lg bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-zinc-700 disabled:opacity-60 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
+        >
+          {pending ? "Saving…" : intent === "onboarding" ? "Save and continue" : "Save changes"}
+        </button>
+      </div>
     </form>
   );
 }
