@@ -4,9 +4,12 @@
 export type GenerationMode = "upwork" | "cover_letter" | "cold_email";
 export type Plan = "free" | "pro";
 export type Tone = "professional" | "friendly" | "confident" | "concise";
+export type TargetLength = "short" | "medium" | "long";
 
 export const FREE_DAILY_LIMIT = 3;
+export const PRO_DAILY_LIMIT = 50;
 export const MAX_INPUT_CHARS = 15_000;
+export const MIN_INPUT_CHARS = 30;
 
 // ---- Profile: GET /api/profile, PUT /api/profile ----
 export interface Profile {
@@ -20,19 +23,26 @@ export interface Profile {
 }
 
 // ---- Generate: POST /api/generate ----
-// Response body is streamed plain text (Content-Type: text/plain).
-// Response headers: X-Generation-Id, X-Usage-Remaining
 export interface GenerateRequest {
   mode: GenerationMode;
-  inputText: string; // the pasted job post or company info, max MAX_INPUT_CHARS
+  inputText: string; // the pasted job post or company info, MIN_INPUT_CHARS..MAX_INPUT_CHARS
   extras?: {
-    clientName?: string;
-    companyName?: string;
-    targetLength?: "short" | "medium" | "long";
-    instructions?: string; // e.g. "make it more formal"
+    clientName?: string; // Upwork client or cold-email recipient
+    companyName?: string; // cover letter: company or hiring manager
+    targetLength?: TargetLength;
+    instructions?: string; // e.g. "mention I can start Monday"
   };
   regenerateOf?: string; // id of the generation being regenerated
 }
+
+// Success: 200 with Content-Type application/x-ndjson.
+// The body is a stream of JSON events, one per line, in this order:
+//   start → text (many) → done      or      start → text (some) → error
+export type GenerateStreamEvent =
+  | { type: "start"; generationId: string; remaining: number }
+  | { type: "text"; text: string }
+  | { type: "done"; truncated: boolean }
+  | { type: "error"; message: string; refunded: boolean };
 
 // ---- History: GET /api/history?mode=&cursor=, GET /api/history/:id, DELETE /api/history/:id ----
 export interface GenerationSummary {
@@ -57,12 +67,12 @@ export interface HistoryResponse {
 export interface UsageResponse {
   plan: Plan;
   usedToday: number;
-  dailyLimit: number; // FREE_DAILY_LIMIT for free users
+  dailyLimit: number;
   remaining: number;
   resetsAt: string; // ISO date, next midnight UTC
 }
 
-// ---- Errors: every endpoint returns this shape on failure ----
+// ---- Errors: every endpoint returns this shape on failure (non-200) ----
 export type ApiErrorCode =
   | "unauthorized"
   | "quota_exceeded"
