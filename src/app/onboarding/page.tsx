@@ -1,8 +1,18 @@
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { PageLoading } from "@/components/page-loading";
 import { ProfileForm, type ProfileRow } from "@/components/profile/profile-form";
 import { createClient } from "@/lib/supabase/server";
 
-export default async function OnboardingPage() {
+export default function OnboardingPage() {
+  return (
+    <Suspense fallback={<PageLoading />}>
+      <OnboardingContent />
+    </Suspense>
+  );
+}
+
+async function OnboardingContent() {
   const supabase = await createClient();
   const {
     data: { user },

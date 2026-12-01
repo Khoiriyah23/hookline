@@ -1,9 +1,19 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { LogoutButton } from "@/components/auth/logout-button";
+import { PageLoading } from "@/components/page-loading";
 import { createClient } from "@/lib/supabase/server";
 
-export default async function GeneratePage() {
+export default function GeneratePage() {
+  return (
+    <Suspense fallback={<PageLoading />}>
+      <GenerateContent />
+    </Suspense>
+  );
+}
+
+async function GenerateContent() {
   const supabase = await createClient();
   const {
     data: { user },
@@ -29,9 +39,7 @@ export default async function GeneratePage() {
           <LogoutButton />
         </div>
       </div>
-      <p className="text-zinc-500">
-        Hi {profile.full_name}. The generator is coming next.
-      </p>
+      <p className="text-zinc-500">Hi {profile.full_name}. The generator is coming next.</p>
     </main>
   );
 }

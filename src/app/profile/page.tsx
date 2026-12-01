@@ -1,10 +1,20 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { LogoutButton } from "@/components/auth/logout-button";
+import { PageLoading } from "@/components/page-loading";
 import { ProfileForm, type ProfileRow } from "@/components/profile/profile-form";
 import { createClient } from "@/lib/supabase/server";
 
-export default async function ProfilePage() {
+export default function ProfilePage() {
+  return (
+    <Suspense fallback={<PageLoading />}>
+      <ProfileContent />
+    </Suspense>
+  );
+}
+
+async function ProfileContent() {
   const supabase = await createClient();
   const {
     data: { user },
